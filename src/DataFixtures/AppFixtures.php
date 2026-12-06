@@ -48,6 +48,42 @@ class AppFixtures extends Fixture
         $jose->setPassword($this->hasher->hashPassword($jose, 'Admin1234!'));
         $manager->persist($jose);
 
+        $bruno = new Utilisateur();
+        $bruno->setEmail('employe@viteetgourmand.com');
+        $bruno->setNom('Richard');
+        $bruno->setPrenom('Bruno');
+        $bruno->setTelephone('0565667328');
+        $bruno->setAdressePostale('5 rue de la rue, 33000');
+        $bruno->setVille('Bordeaux');
+        $bruno->setPays('France');
+        $bruno->setRole($employe);
+        $bruno->setPassword($this->hasher->hashPassword($bruno, 'Employe1234!'));
+        $manager->persist($bruno);
+
+        $justine = new Utilisateur();
+        $justine->setEmail('justine@example.com');
+        $justine->setNom('Claire');
+        $justine->setPrenom('Justine');
+        $justine->setTelephone('0683930293');
+        $justine->setAdressePostale('45 rue des Framboises, 33000');
+        $justine->setVille('Bordeaux');
+        $justine->setPays('France');
+        $justine->setRole($user);
+        $justine->setPassword($this->hasher->hashPassword($justine, 'Client1234!'));
+        $manager->persist($justine);
+
+        $christophe = new Utilisateur();
+        $christophe->setEmail('christophe@example.com');
+        $christophe->setNom('Martin');
+        $christophe->setPrenom('Christophe');
+        $christophe->setTelephone('0712345678');
+        $christophe->setAdressePostale('124 chemin de la Paix, 33000');
+        $christophe->setVille('Bordeaux');
+        $christophe->setPays('France');
+        $christophe->setRole($user);
+        $christophe->setPassword($this->hasher->hashPassword($christophe, 'Client12345!'));
+        $manager->persist($christophe);
+
         $noel = new Theme();
         $noel->setLibelle('Noël');
         $manager->persist($noel);
