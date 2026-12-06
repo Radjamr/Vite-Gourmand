@@ -2,12 +2,15 @@
 
 namespace App\DataFixtures;
 
+
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use App\Entity\Role;
+use App\Entity\Allergene;
 use App\Entity\Theme;
 use App\Entity\Regime;
 use App\Entity\Menu;
+use App\Entity\Plat;
 
 class AppFixtures extends Fixture
 {
@@ -57,7 +60,114 @@ class AppFixtures extends Fixture
         $sansgluten->setLibelle('Sans Gluten');
         $manager->persist($sansgluten);
 
+
+        $gluten = new Allergene();
+        $gluten->setLibelle('Gluten');
+        $manager->persist($gluten);
+
+        $lait = new Allergene();
+        $lait->setLibelle('Lait');
+        $manager->persist($lait);
+
+        $oeufs = new Allergene();
+        $oeufs->setLibelle('Oeufs');
+        $manager->persist($oeufs);
+
+        $arachides = new Allergene();
+        $arachides->setLibelle('Arachides');
+        $manager->persist($arachides);
+
+        $poisson = new Allergene();
+        $poisson->setLibelle('Poisson');
+        $manager->persist($poisson);
+
+        $sesame = new Allergene();
+        $sesame->setLibelle('Sésame');
+        $manager->persist($sesame);
+
+        $moutard = new Allergene();
+        $moutard->setLibelle('Moutarde');
+        $manager->persist($moutard);
+
+        $crustace = new Allergene();
+        $crustace->setLibelle('Crustacés');
+        $manager->persist($crustace);
+
+        $sulfites = new Allergene();
+        $sulfites->setLibelle('Sulfites');
+        $manager->persist($sulfites);
+
+        $plat1 = new Plat();
+        $plat1->setTitrePlat('Salade de magret');
+        $plat1->setLibelle('Entrée');
+        $plat1->setPhoto('salade.jpg');
+        $plat1->addAllergene($sesame);
+        $manager->persist($plat1);
+
+        $plat2 = new Plat();
+        $plat2->setTitrePlat('Foie Gras');
+        $plat2->setLibelle('Plat');
+        $plat2->setPhoto('Foie_Gras.jpg');
+        $plat2->addAllergene($sulfites);
+        $manager->persist($plat2);
+
+        $plat3 = new Plat();
+        $plat3->setTitrePlat('Tiramisù');
+        $plat3->setLibelle('Dessert');
+        $plat3->setPhoto('Tiramisu.jpg');
+        $plat3->addAllergene($oeufs);
+        $plat3->addAllergene($lait);
+        $plat3->addAllergene($gluten);
+        $manager->persist($plat3);
+
+        $plat4 = new Plat();
+        $plat4->setTitrePlat('Saumon Fumé');
+        $plat4->setLibelle('Entrée');
+        $plat4->setPhoto('saumon.jpg');
+        $plat4->addAllergene($poisson);
+        $manager->persist($plat4);
+
+        $plat5 = new Plat();
+        $plat5->setTitrePlat('Blinis à l\'aneth');
+        $plat5->setLibelle('Plat');
+        $plat5->setPhoto('Blinis.jpg');
+        $plat5->addAllergene($gluten);
+        $plat5->addAllergene($lait);
+        $plat5->addAllergene($oeufs);
+        $manager->persist($plat5);
+
+        $plat6 = new Plat();
+        $plat6->setTitrePlat('Toasts garnis');
+        $plat6->setLibelle('Entrée');
+        $plat6->setPhoto('Toasts.jpg');
+        $plat6->addAllergene($gluten);
+        $manager->persist($plat6);
+
+        $plat7 = new Plat();
+        $plat7->setTitrePlat('planche de charcuterie');
+        $plat7->setLibelle('Plat');
+        $plat7->setPhoto('charcuterie.jpg');
+        $manager->persist($plat7);
+
+        $plat8 = new Plat();
+        $plat8->setTitrePlat('verrines colorées');
+        $plat8->setLibelle('Entrée');
+        $plat8->setPhoto('verrines.jpg');
+        $plat8->addAllergene($lait);
+        $manager->persist($plat8);
+
+        $plat9 = new Plat();
+        $plat9->setTitrePlat('Bouchées raffinées');
+        $plat9->setLibelle('Plat');
+        $plat9->setPhoto('bouchees.jpg');
+        $plat9->addAllergene($oeufs);
+        $plat9->addAllergene($sesame);
+        $manager->persist($plat9);
+
         $menu1 = new Menu();
+        $menu1->addPlat($plat1);
+        $menu1->addPlat($plat2);
+        $menu1->addPlat($plat3);
         $menu1->setTitre('Menu de Noël');
         $menu1->setNombrePersonneMinimum(10);
         $menu1->setDescription('Foie gras, saumon et dessert de fête : un repas festif à partager.');
@@ -68,6 +178,8 @@ class AppFixtures extends Fixture
         $manager->persist($menu1);
 
         $menu2 = new Menu();
+        $menu2->addPlat($plat4);
+        $menu2->addPlat($plat5);
         $menu2->setTitre('Menu de Nordique');
         $menu2->setNombrePersonneMinimum(4);
         $menu2->setDescription('Saumon fumé, blinis et crème à l\'Aneth : une touche fraîche venue du Nord.');
@@ -78,6 +190,8 @@ class AppFixtures extends Fixture
         $manager->persist($menu2);
 
         $menu3 = new Menu();
+        $menu3->addPlat($plat6);
+        $menu3->addPlat($plat7);
         $menu3->setTitre('Menu Apéritif Gourmand');
         $menu3->setNombrePersonneMinimum(4);
         $menu3->setDescription('Toasts garnis, charcuterie fine et légumes croquants, parfait pour vos apéros.');
@@ -88,6 +202,8 @@ class AppFixtures extends Fixture
         $manager->persist($menu3);
 
         $menu4 = new Menu();
+        $menu4->addPlat($plat8);
+        $menu4->addPlat($plat9);
         $menu4->setTitre('Menu Cocktail Elegance');
         $menu4->setNombrePersonneMinimum(6);
         $menu4->setDescription('Bouchées raffinées et verrines colorées pour vos réceptions.');
@@ -96,6 +212,7 @@ class AppFixtures extends Fixture
         $menu4->setTheme($elegance);
         $menu4->setRegime($sansgluten);
         $manager->persist($menu4);
+
 
 
         $manager->flush();
