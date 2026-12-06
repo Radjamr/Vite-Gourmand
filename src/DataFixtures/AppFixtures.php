@@ -14,6 +14,7 @@ use App\Entity\Plat;
 use App\Entity\Horaire;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use App\Entity\Utilisateur;
+use App\Entity\Commande;
 
 class AppFixtures extends Fixture
 {
@@ -307,7 +308,19 @@ class AppFixtures extends Fixture
         $menu4->setRegime($sansgluten);
         $manager->persist($menu4);
 
-
+        $commande1 = new Commande();
+        $commande1->setNumeroCommande('CMD001');
+        $commande1->setDateCommande(new \DateTimeImmutable('2026-12-04 10:30'));
+        $commande1->setDatePrestation(new \DateTimeImmutable('2026-12-24'));
+        $commande1->setHeureLivraison(new \DateTimeImmutable('18:00'));
+        $commande1->setPrixMenu('450.00');
+        $commande1->setPrixLivraison('5.00');
+        $commande1->setNombrePersonne(10);
+        $commande1->setPretMateriel(true);
+        $commande1->setRestitutionMateriel(false);
+        $commande1->setUtilisateur($justine);
+        $commande1->setMenu($menu1);
+        $manager->persist($commande1);
 
         $manager->flush();
     }
