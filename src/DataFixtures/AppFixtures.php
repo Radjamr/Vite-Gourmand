@@ -11,6 +11,7 @@ use App\Entity\Theme;
 use App\Entity\Regime;
 use App\Entity\Menu;
 use App\Entity\Plat;
+use App\Entity\Horaire;
 
 class AppFixtures extends Fixture
 {
@@ -96,6 +97,48 @@ class AppFixtures extends Fixture
         $sulfites = new Allergene();
         $sulfites->setLibelle('Sulfites');
         $manager->persist($sulfites);
+
+        $lundi = new Horaire();
+        $lundi->setJour('Lundi');
+        $lundi->setHeureOuverture(new \DateTimeImmutable('09:00'));
+        $lundi->setHeureFermeture(new \DateTimeImmutable('19:00'));
+        $manager->persist($lundi);
+
+        $mardi = new Horaire();
+        $mardi->setJour('Mardi');
+        $mardi->setHeureOuverture(new \DateTimeImmutable('09:00'));
+        $mardi->setHeureFermeture(new \DateTimeImmutable('19:00'));
+        $manager->persist($mardi);
+
+        $mercredi = new Horaire();
+        $mercredi->setJour('Mercredi');
+        $mercredi->setHeureOuverture(new \DateTimeImmutable('09:00'));
+        $mercredi->setHeureFermeture(new \DateTimeImmutable('19:00'));
+        $manager->persist($mercredi);
+
+        $jeudi = new Horaire();
+        $jeudi->setJour('Jeudi');
+        $jeudi->setHeureOuverture(new \DateTimeImmutable('09:00'));
+        $jeudi->setHeureFermeture(new \DateTimeImmutable('19:00'));
+        $manager->persist($jeudi);
+
+        $vendredi = new Horaire();
+        $vendredi->setJour('Vendredi');
+        $vendredi->setHeureOuverture(new \DateTimeImmutable('09:00'));
+        $vendredi->setHeureFermeture(new \DateTimeImmutable('19:00'));
+        $manager->persist($vendredi);
+
+        $samedi = new Horaire();
+        $samedi->setJour('Samedi');
+        $samedi->setHeureOuverture(new \DateTimeImmutable('09:00'));
+        $samedi->setHeureFermeture(new \DateTimeImmutable('19:00'));
+        $manager->persist($samedi);
+
+        $dimanche = new Horaire();
+        $dimanche->setJour('Dimanche');
+        $dimanche->setHeureOuverture(new \DateTimeImmutable('09:00'));
+        $dimanche->setHeureFermeture(new \DateTimeImmutable('19:00'));
+        $manager->persist($dimanche);
 
         $plat1 = new Plat();
         $plat1->setTitrePlat('Salade de magret');
