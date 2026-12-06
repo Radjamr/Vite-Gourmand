@@ -12,9 +12,12 @@ use App\Entity\Regime;
 use App\Entity\Menu;
 use App\Entity\Plat;
 use App\Entity\Horaire;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Entity\Utilisateur;
 
 class AppFixtures extends Fixture
 {
+    public function __construct(private UserPasswordHasherInterface $hasher) {}
     public function load(ObjectManager $manager): void
     {
         // Creer les roles (un pour chaque role)
@@ -32,6 +35,18 @@ class AppFixtures extends Fixture
         $user = new Role();
         $user->setLibelle('ROLE_USER');
         $manager->persist($user);
+
+        $jose = new Utilisateur();
+        $jose->setEmail('admin@viteetgourmand.com');
+        $jose->setNom('Dupont');
+        $jose->setPrenom('José');
+        $jose->setTelephone('0565667328');
+        $jose->setAdressePostale('5 rue de la rue, 33000');
+        $jose->setVille('Bordeaux');
+        $jose->setPays('France');
+        $jose->setRole($admin);
+        $jose->setPassword($this->hasher->hashPassword($jose, 'Admin1234!'));
+        $manager->persist($jose);
 
         $noel = new Theme();
         $noel->setLibelle('Noël');
@@ -261,6 +276,5 @@ class AppFixtures extends Fixture
         $manager->flush();
     }
 }
-
 
 //une fois fait faire php bin/console doctrine:fixtures:load  (ne pas oublier de lancer Xampp mysql) pour charger les fixtures dans la base de données.
