@@ -15,6 +15,8 @@ use App\Entity\Horaire;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use App\Entity\Utilisateur;
 use App\Entity\Commande;
+use App\Entity\Suivi;
+use App\Entity\Avis;
 
 class AppFixtures extends Fixture
 {
@@ -321,6 +323,19 @@ class AppFixtures extends Fixture
         $commande1->setUtilisateur($justine);
         $commande1->setMenu($menu1);
         $manager->persist($commande1);
+
+        $suivi1 = new Suivi();
+        $suivi1->setCommande($commande1);
+        $suivi1->setStatut('Acceptée');
+        $suivi1->setDateHeure(new \DateTimeImmutable('2026-12-04 10:30'));
+        $manager->persist($suivi1);
+
+        $avis1 = new Avis();
+        $avis1->setNote(5);
+        $avis1->setStatut('Acceptée');
+        $avis1->setDescription('Excellent service et repas délicieux !');
+        $avis1->setUtilisateur($justine);
+        $manager->persist($avis1);
 
         $manager->flush();
     }
