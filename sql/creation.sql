@@ -72,6 +72,7 @@ CREATE TABLE utilisateur(
     ville VARCHAR(255) NOT NULL,
     pays VARCHAR(255) NOT NULL,
     role_id INT NOT NULL,
+    api_token VARCHAR(255) NOT NULL UNIQUE,
     FOREIGN KEY (role_id) REFERENCES role(id)
 );
 

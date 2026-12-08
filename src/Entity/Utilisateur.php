@@ -61,10 +61,14 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Avis::class, mappedBy: 'utilisateur')]
     private Collection $avis;
 
+    #[ORM\Column(length: 255, unique: true)]
+    private ?string $apiToken = null;
+
     public function __construct()
     {
         $this->commandes = new ArrayCollection();
         $this->avis = new ArrayCollection();
+        $this->apiToken = bin2hex(random_bytes(20));
     }
 
     public function getId(): ?int
@@ -278,6 +282,18 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
                 $avi->setUtilisateur(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getApiToken(): ?string
+    {
+        return $this->apiToken;
+    }
+
+    public function setApiToken(string $apiToken): static
+    {
+        $this->apiToken = $apiToken;
 
         return $this;
     }
