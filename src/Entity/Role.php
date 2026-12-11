@@ -6,6 +6,7 @@ use App\Repository\RoleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Ignore;
 
 #[ORM\Entity(repositoryClass: RoleRepository::class)]
 class Role
@@ -22,8 +23,8 @@ class Role
      * @var Collection<int, Utilisateur>
      */
     #[ORM\OneToMany(targetEntity: Utilisateur::class, mappedBy: 'role')]
+    #[Ignore]
     private Collection $utilisateurs;
-
     public function __construct()
     {
         $this->utilisateurs = new ArrayCollection();

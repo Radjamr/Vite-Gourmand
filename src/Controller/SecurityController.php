@@ -3,15 +3,14 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
-use App\Entity\Utilisateur;
-use App\Entity\Role;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
+use App\Entity\{Utilisateur, Role};
+use Symfony\Component\HttpFoundation\{Request, Response, JsonResponse};
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 #[Route('/api', name: 'app_api_')]
 final class SecurityController extends AbstractController
@@ -21,15 +20,6 @@ final class SecurityController extends AbstractController
         private EntityManagerInterface $manager,
         private SerializerInterface $serializer
     ) {}
-
-    #[Route('/security', name: 'app_security')]
-    public function login(): JsonResponse
-    {
-        return $this->json([
-            'message' => 'Welcome to your new controller!',
-            'path' => 'src/Controller/SecurityController.php',
-        ]);
-    }
 
     #[Route('/register', name: 'app_register', methods: ['POST'])]
 
@@ -47,5 +37,47 @@ final class SecurityController extends AbstractController
             ['utilisateur'  => $utilisateur->getUserIdentifier(), 'apiToken' => $utilisateur->getApiToken(), 'roles' => $utilisateur->getRoles()],
             Response::HTTP_CREATED
         );
+    }
+
+    #[Route('/login', name: 'app_login', methods: ['POST'])]
+    public function login(#[CurrentUser] ?Utilisateur $utilisateur): JsonResponse
+
+    {
+        if (null === $utilisateur) {
+            return new JsonResponse(['message' => 'Missing credentials'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        return new JsonResponse([
+            'user'  => $utilisateur->getUserIdentifier(),
+            'apiToken' => $utilisateur->getApiToken(),
+            'roles' => $utilisateur->getRoles(),
+        ]);
+    }
+    #[Route('/account/me', name: 'app_me', methods: ['GET'])]
+    public function me(): JsonResponse
+    {
+        $utilisateur = $this->getUser();
+        $response = $this->serializer->serialize($utilisateur, 'json');
+
+        return new JsonResponse($response, Response::HTTP_OK, [], true);
+    }
+
+    #[Route('/account/edit', name: 'app_edit', methods: ['PUT'])]
+    public function edit(Request $request): JsonResponse
+    {
+        $utilisateur = $this->serializer->deserialize(
+            $request->getContent(),
+            Utilisateur::class,
+            'json',
+            [AbstractNormalizer::OBJECT_TO_POPULATE => $this->getUser()],
+        );
+
+        if (isset($request->toArray()['password'])) {
+            $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $utilisateur->getPassword()));
+        }
+
+        $this->manager->flush();
+
+        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 }
