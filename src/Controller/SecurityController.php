@@ -26,7 +26,8 @@ final class SecurityController extends AbstractController
     public function register(Request $request): JsonResponse
     {
         $utilisateur = $this->serializer->deserialize($request->getContent(), Utilisateur::class, 'json');
-        $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $utilisateur->getPassword()));
+        $data = json_decode($request->getContent(), true);
+        $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $data['password']));
 
         $role = $this->manager->getRepository(Role::class)->findOneBy(['libelle' => 'ROLE_USER']);
         $utilisateur->setRole($role);
