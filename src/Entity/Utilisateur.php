@@ -67,6 +67,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, unique: true)]
     private ?string $apiToken = null;
 
+    #[ORM\Column(options: ['default' => true])]
+    private ?bool $actif = true;
+
     public function __construct()
     {
         $this->commandes = new ArrayCollection();
@@ -297,6 +300,18 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function setApiToken(string $apiToken): static
     {
         $this->apiToken = $apiToken;
+
+        return $this;
+    }
+
+    public function isActif(): ?bool
+    {
+        return $this->actif;
+    }
+
+    public function setActif(bool $actif): static
+    {
+        $this->actif = $actif;
 
         return $this;
     }

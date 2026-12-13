@@ -56,4 +56,21 @@ final class AdminController extends AbstractController
             Response::HTTP_CREATED
         );
     }
+
+    #[Route('/employe/{id}', name: 'modifier_employe', methods: ['PUT'])]
+    public function modifierEmploye(Request $request, int $id): JsonResponse
+    {
+        $utilisateur = $this->manager->getRepository(Utilisateur::class)->findOneBy(['id' => $id]);
+        if (!$utilisateur) {
+            return new JsonResponse(['error' => 'Utilisateur non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+        if ($utilisateur->getRole()->getLibelle() !== 'ROLE_EMPLOYE') {
+            return new JsonResponse(['error' => 'L\'utilisateur n\'est pas un employé.'], Response::HTTP_BAD_REQUEST);
+        }
+        $data = json_decode($request->getContent(), true);
+        $utilisateur->setActif($data['actif']);
+
+        $this->manager->flush();
+        return new JsonResponse(['message' => 'Statut de l\'employé mis à jour avec succès.'], Response::HTTP_OK);
+    }
 }
