@@ -10,10 +10,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
-use App\Entity\Utilisateur;
-use App\Entity\Role;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
+use App\Entity\{Utilisateur, Role};
+use Symfony\Component\HttpFoundation\{Request, Response};
+use Symfony\Component\Mailer\MailerInterface;
 
 
 #[Route('/api/admin', name: 'app_admin_')]
@@ -23,7 +22,8 @@ final class AdminController extends AbstractController
         private UserPasswordHasherInterface $passwordHasher,
         private EntityManagerInterface $manager,
         private SerializerInterface $serializer,
-        private ValidatorInterface $validator
+        private ValidatorInterface $validator,
+        private MailerInterface $mailer
     ) {}
 
     #[Route('/employe', name: 'creer_employe', methods: ['POST'])]

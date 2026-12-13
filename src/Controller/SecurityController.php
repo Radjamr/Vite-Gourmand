@@ -13,6 +13,8 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 #[Route('/api', name: 'app_api_')]
 final class SecurityController extends AbstractController
@@ -21,7 +23,8 @@ final class SecurityController extends AbstractController
         private UserPasswordHasherInterface $passwordHasher,
         private EntityManagerInterface $manager,
         private SerializerInterface $serializer,
-        private ValidatorInterface $validator
+        private ValidatorInterface $validator,
+        private MailerInterface $mailer
     ) {}
 
     #[Route('/register', name: 'app_register', methods: ['POST'])]
@@ -49,6 +52,14 @@ final class SecurityController extends AbstractController
         $utilisateur->setRole($role);
         $this->manager->persist($utilisateur);
         $this->manager->flush();
+
+        $email = (new Email())
+            ->from('viteetgourmand@example.com')
+            ->to($utilisateur->getEmail())
+            ->subject('Validation de Compte!')
+            ->text('Bienvenue sur Vite et Gourmand!');
+
+        $this->mailer->send($email);
 
         return new JsonResponse(
             ['utilisateur'  => $utilisateur->getUserIdentifier(), 'apiToken' => $utilisateur->getApiToken(), 'roles' => $utilisateur->getRoles()],
