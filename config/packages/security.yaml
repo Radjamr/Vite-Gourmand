@@ -20,6 +20,7 @@ security:
             lazy: true
             stateless: true
             provider: app_user_provider
+            user_checker: App\Security\UserChecker
             #custom_authenticator: App\Security\ApiTokenAuthenticator
             json_login:
                 check_path: app_api_app_login
