@@ -73,6 +73,7 @@ CREATE TABLE utilisateur(
     pays VARCHAR(255) NOT NULL,
     role_id INT NOT NULL,
     api_token VARCHAR(255) NOT NULL UNIQUE,
+    actif BOOLEAN NOT NULL DEFAULT TRUE,
     FOREIGN KEY (role_id) REFERENCES role(id)
 );
 
