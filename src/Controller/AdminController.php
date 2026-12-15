@@ -13,6 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use App\Entity\{Utilisateur, Role};
 use Symfony\Component\HttpFoundation\{Request, Response};
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 
 #[Route('/api/admin', name: 'app_admin_')]
@@ -45,11 +46,20 @@ final class AdminController extends AbstractController
             }
             return new JsonResponse(['errors' => $erreurs], Response::HTTP_BAD_REQUEST);
         }
+
         $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $data['password']));
         $role = $this->manager->getRepository(Role::class)->findOneBy(['libelle' => 'ROLE_EMPLOYE']);
         $utilisateur->setRole($role);
         $this->manager->persist($utilisateur);
         $this->manager->flush();
+
+        $email = (new Email())
+            ->from('viteetgourmand@example.com')
+            ->to($utilisateur->getEmail())
+            ->subject('Création de Compte!')
+            ->text('Votre compte employé sur Vite et Gourmand! Veuillez vous rapprocher de votre Responsable pour obtenir votre mot de passe.');
+
+        $this->mailer->send($email);
 
         return new JsonResponse(
             ['utilisateur'  => $utilisateur->getUserIdentifier(), 'apiToken' => $utilisateur->getApiToken(), 'roles' => $utilisateur->getRoles()],
