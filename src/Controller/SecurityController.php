@@ -108,4 +108,68 @@ final class SecurityController extends AbstractController
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
+
+    #[Route('/reset/token', name: 'app_reset_token', methods: ['POST'])]
+    public function resetToken(Request $request): JsonResponse
+    {
+        $data = $request->toArray();
+        $utilisateur = $this->manager->getRepository(Utilisateur::class)->findOneBy(['email' => $data['email']]);
+        if (!$utilisateur) {
+            return new JsonResponse(['message' => 'User not found'], Response::HTTP_NOT_FOUND);
+        }
+        $utilisateur->setResetToken(bin2hex(random_bytes(20)));
+        $this->manager->flush();
+
+        $email = (new Email())
+            ->from('viteetgourmand@example.com')
+            ->to($utilisateur->getEmail())
+            ->subject('Mot de passe oublié')
+            ->text('Bonjour, vous avez demandé à réinitialiser votre mot de passe. Veuillez utiliser le token suivant pour réinitialiser votre mot de passe : ' . $utilisateur->getResetToken());
+
+        $this->mailer->send($email);
+
+        return new JsonResponse(
+            ['utilisateur'  => $utilisateur->getUserIdentifier()],
+            Response::HTTP_OK
+        );
+    }
+    #[Route('/reset/password', name: 'app_reset_password', methods: ['POST'])]
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->toArray();
+        $violations = $this->validator->validate(
+            $data['password'],
+            [
+                new Assert\Length(min: 10, minMessage: 'Le mot de passe est trop court.'),
+                new Assert\Regex(pattern: '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).{10,}$/', message: 'Le mot de passe doit contenir au moins 10 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.'),
+            ]
+        );
+        if (count($violations) > 0) {
+            $erreurs = [];
+            foreach ($violations as $violation) {
+                $erreurs[] = $violation->getMessage();
+            }
+            return new JsonResponse(['errors' => $erreurs], Response::HTTP_BAD_REQUEST);
+        }
+        $utilisateur = $this->manager->getRepository(Utilisateur::class)->findOneBy(['resetToken' => $data['resetToken']]);
+        if (!$utilisateur) {
+            return new JsonResponse(['message' => 'Invalid reset token'], Response::HTTP_BAD_REQUEST);
+        }
+        $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $data['password']));
+        $utilisateur->setResetToken(null);
+        $this->manager->flush();
+
+        $email = (new Email())
+            ->from('viteetgourmand@example.com')
+            ->to($utilisateur->getEmail())
+            ->subject('Changement de mot de passe confirmé')
+            ->text('Bonjour, votre mot de passe a été changé avec succès.');
+
+        $this->mailer->send($email);
+
+        return new JsonResponse(
+            ['utilisateur'  => $utilisateur->getUserIdentifier()],
+            Response::HTTP_OK
+        );
+    }
 }
