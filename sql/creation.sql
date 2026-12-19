@@ -74,6 +74,7 @@ CREATE TABLE utilisateur(
     role_id INT NOT NULL,
     api_token VARCHAR(255) NOT NULL UNIQUE,
     actif BOOLEAN NOT NULL DEFAULT TRUE,
+    reset_token VARCHAR(255) DEFAULT NULL,
     FOREIGN KEY (role_id) REFERENCES role(id)
 );
 
