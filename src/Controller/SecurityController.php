@@ -93,6 +93,7 @@ final class SecurityController extends AbstractController
     #[Route('/account/edit', name: 'app_edit', methods: ['PUT'])]
     public function edit(Request $request): JsonResponse
     {
+        $data = $request->toArray();
         $utilisateur = $this->serializer->deserialize(
             $request->getContent(),
             Utilisateur::class,
@@ -100,13 +101,29 @@ final class SecurityController extends AbstractController
             [AbstractNormalizer::OBJECT_TO_POPULATE => $this->getUser()],
         );
 
-        if (isset($request->toArray()['password'])) {
-            $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $utilisateur->getPassword()));
+        if (isset($data['password'])) {
+            $violations = $this->validator->validate(
+                $data['password'],
+                [
+                    new Assert\Length(min: 10, minMessage: 'Le mot de passe est trop court.'),
+                    new Assert\Regex(pattern: '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).{10,}$/', message: 'Le mot de passe doit contenir au moins 10 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial.'),
+                ]
+            );
+            if (count($violations) > 0) {
+                $erreurs = [];
+                foreach ($violations as $violation) {
+                    $erreurs[] = $violation->getMessage();
+                }
+                return new JsonResponse(['message' => 'Invalid password', 'errors' => $erreurs], Response::HTTP_BAD_REQUEST);
+            }
+            $utilisateur->setPassword($this->passwordHasher->hashPassword($utilisateur, $data['password']));
         }
-
         $this->manager->flush();
 
-        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+        return new JsonResponse(
+            null,
+            Response::HTTP_NO_CONTENT
+        );
     }
 
     #[Route('/reset/token', name: 'app_reset_token', methods: ['POST'])]
