@@ -43,16 +43,31 @@ final class EmployeController extends AbstractController
     public function modifierMenu(Request $request, int $id): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $menu = new Menu();
-        $menu->setTitre($data['titre']);
-        $menu->setNombrePersonneMinimum($data['nombrePersonneMinimum']);
-        $menu->setPrixParPersonne($data['prixParPersonne']);
-        $menu->setDescription($data['description']);
-        $menu->setQuantiteRestante($data['quantiteRestante']);
-        $menu->setTheme($this->manager->getRepository(Theme::class)->find($data['themeId']));
-        $menu->setRegime($this->manager->getRepository(Regime::class)->find($data['regimeId']));
+        $menu = $this->manager->getRepository(Menu::class)->find($id);
         if (!$menu) {
             return new JsonResponse(['error' => 'Menu non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+        if (isset($data['titre'])) {
+            $menu->setTitre($data['titre']);
+        }
+        if (isset($data['nombrePersonneMinimum'])) {
+            $menu->setNombrePersonneMinimum($data['nombrePersonneMinimum']);
+        }
+        if (isset($data['prixParPersonne'])) {
+            $menu->setPrixParPersonne($data['prixParPersonne']);
+        }
+        if (isset($data['description'])) {
+            $menu->setDescription($data['description']);
+        }
+        if (isset($data['quantiteRestante'])) {
+            $menu->setQuantiteRestante($data['quantiteRestante']);
+        }
+
+        if (isset($data['themeId'])) {
+            $menu->setTheme($this->manager->getRepository(Theme::class)->find($data['themeId']));
+        }
+        if (isset($data['regimeId'])) {
+            $menu->setRegime($this->manager->getRepository(Regime::class)->find($data['regimeId']));
         }
 
         $this->manager->flush();
