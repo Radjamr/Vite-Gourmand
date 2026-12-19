@@ -6,18 +6,56 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
+use App\Entity\{Menu, Regime, Theme};
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Request;
 
 
 #[Route('/api/employe', name: 'app_employe_')]
 final class EmployeController extends AbstractController
 {
+    public function __construct(
+        private EntityManagerInterface $manager
+    ) {}
     #[Route('/menu', name: 'creer_menu', methods: ['POST'])]
-    public function menu(): JsonResponse
+    public function creerMenu(Request $request): JsonResponse
     {
+        $data = json_decode($request->getContent(), true);
+        $menu = new Menu();
+        $menu->setTitre($data['titre']);
+        $menu->setNombrePersonneMinimum($data['nombrePersonneMinimum']);
+        $menu->setPrixParPersonne($data['prixParPersonne']);
+        $menu->setDescription($data['description']);
+        $menu->setQuantiteRestante($data['quantiteRestante']);
+        $menu->setTheme($this->manager->getRepository(Theme::class)->find($data['themeId']));
+        $menu->setRegime($this->manager->getRepository(Regime::class)->find($data['regimeId']));
+
+        $this->manager->persist($menu);
+        $this->manager->flush();
 
         return new JsonResponse(
             ['message' => 'Menu créé avec succès.'],
             Response::HTTP_CREATED
         );
+    }
+
+    #[Route('/menu/{id}', name: 'modifier_menu', methods: ['PUT'])]
+    public function modifierMenu(Request $request, int $id): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $menu = new Menu();
+        $menu->setTitre($data['titre']);
+        $menu->setNombrePersonneMinimum($data['nombrePersonneMinimum']);
+        $menu->setPrixParPersonne($data['prixParPersonne']);
+        $menu->setDescription($data['description']);
+        $menu->setQuantiteRestante($data['quantiteRestante']);
+        $menu->setTheme($this->manager->getRepository(Theme::class)->find($data['themeId']));
+        $menu->setRegime($this->manager->getRepository(Regime::class)->find($data['regimeId']));
+        if (!$menu) {
+            return new JsonResponse(['error' => 'Menu non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $this->manager->flush();
+        return new JsonResponse(['message' => 'Menu mis à jour avec succès.'], Response::HTTP_OK);
     }
 }
