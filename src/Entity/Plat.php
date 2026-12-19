@@ -6,6 +6,7 @@ use App\Repository\PlatRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Annotation\Ignore;
 
 #[ORM\Entity(repositoryClass: PlatRepository::class)]
 class Plat
@@ -27,6 +28,7 @@ class Plat
     /**
      * @var Collection<int, Menu>
      */
+    #[Ignore]
     #[ORM\ManyToMany(targetEntity: Menu::class, mappedBy: 'plats')]
     private Collection $menus;
 
