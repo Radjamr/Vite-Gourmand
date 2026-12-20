@@ -150,6 +150,19 @@ final class EmployeController extends AbstractController
         if (isset($data['photo'])) {
             $plat->setPhoto($data['photo']);
         }
+        if (isset($data['allergenesIds'])) {
+
+            foreach ($plat->getAllergenes() as $allergene) {
+                $plat->removeAllergene($allergene);
+            }
+
+            foreach ($data['allergenesIds'] as $allergeneId) {
+                $allergene = $this->manager->getRepository(Allergene::class)->find($allergeneId);
+                if ($allergene) {
+                    $plat->addAllergene($allergene);
+                }
+            }
+        }
 
         $this->manager->flush();
         return new JsonResponse(['message' => 'Plat mis à jour avec succès.'], Response::HTTP_OK);
