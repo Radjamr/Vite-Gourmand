@@ -118,4 +118,43 @@ final class EmployeController extends AbstractController
             Response::HTTP_CREATED
         );
     }
+
+    #[Route('/plat/{id}', name: 'modifier_plat', methods: ['PUT'])]
+    public function modifierPlat(Request $request, int $id): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $plat = $this->manager->getRepository(Plat::class)->find($id);
+        if (!$plat) {
+            return new JsonResponse(['error' => 'Plat non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+        if (isset($data['titrePlat'])) {
+            $plat->setTitrePlat($data['titrePlat']);
+        }
+        if (isset($data['libelle'])) {
+            $plat->setLibelle($data['libelle']);
+        }
+        if (isset($data['photo'])) {
+            $plat->setPhoto($data['photo']);
+        }
+
+        $this->manager->flush();
+        return new JsonResponse(['message' => 'Plat mis à jour avec succès.'], Response::HTTP_OK);
+    }
+
+
+    #[Route('/plat/delete/{id}', name: 'supprimer_plat', methods: ['DELETE'])]
+    public function supprimerPlat(Request $request, int $id): JsonResponse
+    {
+        $plat = $this->manager->getRepository(Plat::class)->find($id);
+        if (!$plat) {
+            return new JsonResponse(['error' => 'Plat non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+        if ($plat->getMenus()->count() > 0) {
+            return new JsonResponse(['error' => 'Impossible de supprimer le plat car il est associé à un menu.'], Response::HTTP_BAD_REQUEST);
+        }
+        $this->manager->remove($plat);
+        $this->manager->flush();
+
+        return new JsonResponse(['message' => 'Plat supprimé avec succès.'], Response::HTTP_OK);
+    }
 }
