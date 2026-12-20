@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
-use App\Entity\{Menu, Regime, Theme};
+use App\Entity\{Menu, Regime, Theme, Plat};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -29,6 +29,13 @@ final class EmployeController extends AbstractController
         $menu->setQuantiteRestante($data['quantiteRestante']);
         $menu->setTheme($this->manager->getRepository(Theme::class)->find($data['themeId']));
         $menu->setRegime($this->manager->getRepository(Regime::class)->find($data['regimeId']));
+
+        foreach ($data['platsIds'] as $platId) {
+            $plat = $this->manager->getRepository(Plat::class)->find($platId);
+            if ($plat) {
+                $menu->addPlat($plat);
+            }
+        }
 
         $this->manager->persist($menu);
         $this->manager->flush();
