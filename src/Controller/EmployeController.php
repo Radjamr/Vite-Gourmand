@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
-use App\Entity\{Menu, Regime, Theme, Plat};
+use App\Entity\{Menu, Regime, Theme, Plat, Allergene};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -92,5 +92,30 @@ final class EmployeController extends AbstractController
         $this->manager->flush();
 
         return new JsonResponse(['message' => 'Menu supprimé avec succès.'], Response::HTTP_OK);
+    }
+
+    #[Route('/plat', name: 'creer_plat', methods: ['POST'])]
+    public function creerPlat(Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $plat = new Plat();
+        $plat->setTitrePlat($data['titrePlat']);
+        $plat->setLibelle($data['libelle']);
+        $plat->setPhoto($data['photo']);
+
+        foreach ($data['allergenesIds'] as $allergeneId) {
+            $allergene = $this->manager->getRepository(Allergene::class)->find($allergeneId);
+            if ($allergene) {
+                $plat->addAllergene($allergene);
+            }
+        }
+
+        $this->manager->persist($plat);
+        $this->manager->flush();
+
+        return new JsonResponse(
+            ['message' => 'Plat créé avec succès.'],
+            Response::HTTP_CREATED
+        );
     }
 }
