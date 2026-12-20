@@ -76,6 +76,20 @@ final class EmployeController extends AbstractController
         if (isset($data['regimeId'])) {
             $menu->setRegime($this->manager->getRepository(Regime::class)->find($data['regimeId']));
         }
+        if (isset($data['platsIds'])) {
+
+            foreach ($menu->getPlats() as $plat) {
+                $menu->removePlat($plat);
+            }
+
+            foreach ($data['platsIds'] as $platId) {
+                $plat = $this->manager->getRepository(Plat::class)->find($platId);
+                if ($plat) {
+                    $menu->addPlat($plat);
+                }
+            }
+        }
+
 
         $this->manager->flush();
         return new JsonResponse(['message' => 'Menu mis à jour avec succès.'], Response::HTTP_OK);
