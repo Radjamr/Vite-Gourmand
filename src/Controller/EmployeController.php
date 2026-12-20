@@ -73,4 +73,17 @@ final class EmployeController extends AbstractController
         $this->manager->flush();
         return new JsonResponse(['message' => 'Menu mis à jour avec succès.'], Response::HTTP_OK);
     }
+
+    #[Route('/menu/delete/{id}', name: 'supprimer_menu', methods: ['DELETE'])]
+    public function supprimerMenu(Request $request, int $id): JsonResponse
+    {
+        $menu = $this->manager->getRepository(Menu::class)->find($id);
+        if (!$menu) {
+            return new JsonResponse(['error' => 'Menu non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+        $this->manager->remove($menu);
+        $this->manager->flush();
+
+        return new JsonResponse(['message' => 'Menu supprimé avec succès.'], Response::HTTP_OK);
+    }
 }
