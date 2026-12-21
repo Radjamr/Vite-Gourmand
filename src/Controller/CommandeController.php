@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Request;
+use App\Entity\{Commande, Menu};
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\Response;
+
+
+#[Route('/api/commande', name: 'app_commande_')]
+final class CommandeController extends AbstractController
+{
+    public function __construct(
+        private EntityManagerInterface $manager
+    ) {}
+
+    #[Route('/creer', name: 'creer_commande', methods: ['POST'])]
+    public function creer(Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        // Logique pour créer une commande avec les données reçues
+        $menu = $this->manager->getRepository(Menu::class)->find($data['menuId']);
+        if (!$menu) {
+            return new JsonResponse(['error' => 'Menu non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+
+        if ($data['nombrePersonne'] < $menu->getNombrePersonneMinimum()) {
+            return new JsonResponse(['error' => 'Pas assez de personnes pour ce menu.'], Response::HTTP_BAD_REQUEST);
+        }
+
+
+        $commande = new Commande();
+        $commande->setMenu($menu);
+        $commande->setUtilisateur($this->getUser());
+        $commande->setNombrePersonne($data['nombrePersonne']);
+        $commande->setDateprestation(new \DateTimeImmutable($data['dateprestation']));
+        $commande->setHeureLivraison(new \DateTimeImmutable($data['heureLivraison']));
+        $commande->setDateCommande(new \DateTimeImmutable());
+        $commande->setPretMateriel(false);
+        $commande->setRestitutionMateriel(false);
+        $commande->setNumeroCommande(uniqid('CMD-'));
+        $prixMenu = $menu->getPrixParPersonne() * $data['nombrePersonne'];
+        if ($data['nombrePersonne'] >= $menu->getNombrePersonneMinimum() + 5) {
+            $prixMenu *= 0.9; // Appliquer une réduction de 10%
+        }
+
+        $commande->setPrixMenu($prixMenu);
+
+        $this->manager->persist($commande);
+        $this->manager->flush();
+
+        return new JsonResponse(
+            ['message' => 'Commande créée avec succès.'],
+            JsonResponse::HTTP_CREATED
+        );
+    }
+}
