@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
-use App\Entity\{Menu, Regime, Theme, Plat, Allergene};
+use App\Entity\{Menu, Regime, Theme, Plat, Allergene, Horaire};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -183,5 +183,24 @@ final class EmployeController extends AbstractController
         $this->manager->flush();
 
         return new JsonResponse(['message' => 'Plat supprimé avec succès.'], Response::HTTP_OK);
+    }
+
+    #[Route('/horaires/{id}', name: 'modifier_horaires', methods: ['PUT'])]
+    public function modifierHoraires(Request $request, int $id): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $horaire = $this->manager->getRepository(Horaire::class)->find($id);
+        if (!$horaire) {
+            return new JsonResponse(['error' => 'Horaire non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+        if (isset($data['heureOuverture'])) {
+            $horaire->setHeureOuverture(new \DateTimeImmutable($data['heureOuverture']));
+        }
+        if (isset($data['heureFermeture'])) {
+            $horaire->setHeureFermeture(new \DateTimeImmutable($data['heureFermeture']));
+        }
+
+        $this->manager->flush();
+        return new JsonResponse(['message' => 'Horaires mis à jour avec succès.'], Response::HTTP_OK);
     }
 }
