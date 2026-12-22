@@ -9,13 +9,16 @@ use Symfony\Component\HttpFoundation\Request;
 use App\Entity\{Commande, Menu};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 
 #[Route('/api/commande', name: 'app_commande_')]
 final class CommandeController extends AbstractController
 {
     public function __construct(
-        private EntityManagerInterface $manager
+        private EntityManagerInterface $manager,
+        private MailerInterface $mailer
     ) {}
 
     #[Route('/creer', name: 'creer_commande', methods: ['POST'])]
@@ -54,7 +57,7 @@ final class CommandeController extends AbstractController
         $commande->setPrixMenu($prixMenu);
 
         if ($data['villePrestation'] !== 'Bordeaux') {
-            $prixLivraison = 5 + $data['distanceKm'] * 0.59; // Exemple : 0,5€ par km
+            $prixLivraison = 5 + $data['distanceKm'] * 0.59;
         } else {
             $prixLivraison = 0;
         }
@@ -62,6 +65,13 @@ final class CommandeController extends AbstractController
 
         $this->manager->persist($commande);
         $this->manager->flush();
+
+        $email = (new Email())
+            ->from('viteetgourmand@example.com')
+            ->to($this->getUser()->getEmail())
+            ->subject('Confirmation de votre commande')
+            ->text('Votre commande (' . $commande->getNumeroCommande() . ') a été créée avec succès.');
+        $this->mailer->send($email);
 
         return new JsonResponse(
             ['message' => 'Commande créée avec succès.'],

@@ -55,10 +55,9 @@ final class AdminController extends AbstractController
 
         $email = (new Email())
             ->from('viteetgourmand@example.com')
-            ->to($utilisateur->getEmail())
-            ->subject('Création de Compte!')
-            ->text('Votre compte employé sur Vite et Gourmand! Veuillez vous rapprocher de votre Responsable pour obtenir votre mot de passe.');
-
+            ->to($this->getUser()->getEmail())
+            ->subject('Confirmation de votre commande')
+            ->text('Votre ($commande->getNumeroCommande()) a été créée avec succès.');
         $this->mailer->send($email);
 
         return new JsonResponse(
