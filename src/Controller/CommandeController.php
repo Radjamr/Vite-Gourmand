@@ -6,11 +6,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use App\Entity\{Commande, Menu};
+use App\Entity\{Commande, Menu, Utilisateur};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 
 #[Route('/api/commande', name: 'app_commande_')]
@@ -22,7 +23,7 @@ final class CommandeController extends AbstractController
     ) {}
 
     #[Route('/creer', name: 'creer_commande', methods: ['POST'])]
-    public function creer(Request $request): JsonResponse
+    public function creer(Request $request, #[CurrentUser] Utilisateur $utilisateur): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
         // Logique pour créer une commande avec les données reçues
@@ -38,7 +39,7 @@ final class CommandeController extends AbstractController
 
         $commande = new Commande();
         $commande->setMenu($menu);
-        $commande->setUtilisateur($this->getUser());
+        $commande->setUtilisateur($utilisateur);
         $commande->setNombrePersonne($data['nombrePersonne']);
         $commande->setDateprestation(new \DateTimeImmutable($data['dateprestation']));
         $commande->setHeureLivraison(new \DateTimeImmutable($data['heureLivraison']));
@@ -68,7 +69,7 @@ final class CommandeController extends AbstractController
 
         $email = (new Email())
             ->from('viteetgourmand@example.com')
-            ->to($this->getUser()->getEmail())
+            ->to($utilisateur->getEmail())
             ->subject('Confirmation de votre commande')
             ->text('Votre commande (' . $commande->getNumeroCommande() . ') a été créée avec succès.');
         $this->mailer->send($email);
