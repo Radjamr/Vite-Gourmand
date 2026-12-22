@@ -57,6 +57,15 @@ class Commande
     #[ORM\OneToMany(targetEntity: Suivi::class, mappedBy: 'commande')]
     private Collection $suivis;
 
+    #[ORM\Column(length: 255)]
+    private ?string $adressePrestation = null;
+
+    #[ORM\Column(length: 64)]
+    private ?string $villePrestation = null;
+
+    #[ORM\Column]
+    private ?float $distanceKm = null;
+
     public function __construct()
     {
         $this->suivis = new ArrayCollection();
@@ -225,6 +234,42 @@ class Commande
                 $suivi->setCommande(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getAdressePrestation(): ?string
+    {
+        return $this->adressePrestation;
+    }
+
+    public function setAdressePrestation(string $adressePrestation): static
+    {
+        $this->adressePrestation = $adressePrestation;
+
+        return $this;
+    }
+
+    public function getVillePrestation(): ?string
+    {
+        return $this->villePrestation;
+    }
+
+    public function setVillePrestation(string $villePrestation): static
+    {
+        $this->villePrestation = $villePrestation;
+
+        return $this;
+    }
+
+    public function getDistanceKm(): ?float
+    {
+        return $this->distanceKm;
+    }
+
+    public function setDistanceKm(float $distanceKm): static
+    {
+        $this->distanceKm = $distanceKm;
 
         return $this;
     }

@@ -42,6 +42,9 @@ final class CommandeController extends AbstractController
         $commande->setDateCommande(new \DateTimeImmutable());
         $commande->setPretMateriel(false);
         $commande->setRestitutionMateriel(false);
+        $commande->setAdressePrestation($data['adressePrestation']);
+        $commande->setVillePrestation($data['villePrestation']);
+        $commande->setDistanceKm($data['distanceKm']);
         $commande->setNumeroCommande(uniqid('CMD-'));
         $prixMenu = $menu->getPrixParPersonne() * $data['nombrePersonne'];
         if ($data['nombrePersonne'] >= $menu->getNombrePersonneMinimum() + 5) {
@@ -49,6 +52,13 @@ final class CommandeController extends AbstractController
         }
 
         $commande->setPrixMenu($prixMenu);
+
+        if ($data['villePrestation'] !== 'Bordeaux') {
+            $prixLivraison = 5 + $data['distanceKm'] * 0.59; // Exemple : 0,5€ par km
+        } else {
+            $prixLivraison = 0;
+        }
+        $commande->setPrixLivraison($prixLivraison);
 
         $this->manager->persist($commande);
         $this->manager->flush();

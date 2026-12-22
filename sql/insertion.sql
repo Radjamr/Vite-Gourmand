@@ -74,7 +74,7 @@ INSERT INTO utilisateur (email, password, nom, prenom, telephone, adresse_postal
 ('justine@example.com', '$2y$13$x0MNQ4/QCvdk0Dgb.2C1b.WzPP2kZtdJGvQ8QvEJMdkmHJFrtGLiO', 'Claire', 'Justine', '0683930293','45 rue des Framboises, 33000', 'Bordeaux', 'France', 3,'913e0590001370f1ff838508c4859c02a3faff4d'),
 ('christophe@example.com', '$2y$13$EKlpgNiAPO0HcsSLDemuF.SmNn/Fb43crPj5pAqTuFfjPPT/PkTCW', 'Martin', 'Christophe', '0712345678', '124 chemin de la Paix, 33000', 'Bordeaux', 'France', 3,'1b7eebdf7ab8409b1dbd282d32783a1e03ca21f4');
 
-INSERT INTO commande (numero_commande, date_commande, dateprestation, heure_livraison, prix_menu, prix_livraison,nombre_personne, pret_materiel, restitution_materiel, utilisateur_id, menu_id) VALUES ('CMD001', '2026-12-04 10:30:00', '2026-12-24', '18:00:00', 450.00, 5.00, 10, TRUE, FALSE, 3, 1);
+INSERT INTO commande (numero_commande, date_commande, dateprestation, heure_livraison, prix_menu, prix_livraison,nombre_personne, pret_materiel, restitution_materiel, adresse_prestation, ville_prestation, distance_km, utilisateur_id, menu_id) VALUES ('CMD001', '2026-12-04 10:30:00', '2026-12-24', '18:00:00', 450.00, 0.00, 10, TRUE, FALSE, '12 rue des Roses', 'Bordeaux', 0, 3, 1);
 
 INSERT INTO avis (note, description, statut, utilisateur_id) VALUES (5, 'Excellent service et repas délicieux !', 'Accepté', 3);
 

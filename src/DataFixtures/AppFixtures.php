@@ -316,10 +316,13 @@ class AppFixtures extends Fixture
         $commande1->setDatePrestation(new \DateTimeImmutable('2026-12-24'));
         $commande1->setHeureLivraison(new \DateTimeImmutable('18:00'));
         $commande1->setPrixMenu('450.00');
-        $commande1->setPrixLivraison('5.00');
+        $commande1->setPrixLivraison('0.00');
         $commande1->setNombrePersonne(10);
         $commande1->setPretMateriel(true);
         $commande1->setRestitutionMateriel(false);
+        $commande1->setAdressePrestation('12 rue des Roses');
+        $commande1->setVillePrestation('Bordeaux');
+        $commande1->setDistanceKm(0);
         $commande1->setUtilisateur($justine);
         $commande1->setMenu($menu1);
         $manager->persist($commande1);
