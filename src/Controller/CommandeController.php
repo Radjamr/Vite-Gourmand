@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use App\Entity\{Commande, Menu, Utilisateur};
+use App\Entity\{Commande, Menu, Utilisateur, Suivi};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
@@ -65,6 +65,13 @@ final class CommandeController extends AbstractController
         $commande->setPrixLivraison($prixLivraison);
 
         $this->manager->persist($commande);
+
+        $suivi = new Suivi();
+        $suivi->setCommande($commande);
+        $suivi->setStatut('en attente');
+        $suivi->setDateHeure(new \DateTimeImmutable());
+
+        $this->manager->persist($suivi);
         $this->manager->flush();
 
         $email = (new Email())
