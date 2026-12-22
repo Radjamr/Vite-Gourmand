@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\SuiviRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Ignore;
 
 #[ORM\Entity(repositoryClass: SuiviRepository::class)]
 class Suivi
@@ -19,6 +20,7 @@ class Suivi
     #[ORM\Column]
     private ?\DateTimeImmutable $dateHeure = null;
 
+    #[Ignore]
     #[ORM\ManyToOne(inversedBy: 'suivis')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Commande $commande = null;

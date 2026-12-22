@@ -79,4 +79,11 @@ final class CommandeController extends AbstractController
             JsonResponse::HTTP_CREATED
         );
     }
+    #[Route('/mes-commandes', name: 'mes_commandes', methods: ['GET'])]
+    public function mesCommandes(#[CurrentUser] Utilisateur $utilisateur): JsonResponse
+    {
+        $commandes = $this->manager->getRepository(Commande::class)->findBy(['utilisateur' => $utilisateur]);
+
+        return $this->json($commandes);
+    }
 }
