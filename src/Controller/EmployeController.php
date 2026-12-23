@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
-use App\Entity\{Menu, Regime, Theme, Plat, Allergene, Horaire};
+use App\Entity\{Menu, Regime, Theme, Plat, Allergene, Horaire, Commande};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -202,5 +202,13 @@ final class EmployeController extends AbstractController
 
         $this->manager->flush();
         return new JsonResponse(['message' => 'Horaires mis à jour avec succès.'], Response::HTTP_OK);
+    }
+
+    #[Route('/commande', name: 'list_commande', methods: ['GET'])]
+    public function listCommande(): JsonResponse
+    {
+        $commandes = $this->manager->getRepository(Commande::class)->findAll();
+
+        return $this->json($commandes);
     }
 }
