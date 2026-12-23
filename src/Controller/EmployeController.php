@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
-use App\Entity\{Menu, Regime, Theme, Plat, Allergene, Horaire, Commande};
+use App\Entity\{Menu, Regime, Theme, Plat, Allergene, Horaire, Commande, Suivi};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -210,5 +210,30 @@ final class EmployeController extends AbstractController
         $commandes = $this->manager->getRepository(Commande::class)->findAll();
 
         return $this->json($commandes);
+    }
+    #[Route('/commande/{id}/statut', name: 'statut_commande', methods: ['PUT'])]
+    public function statutCommande(int $id, Request $request): JsonResponse
+    {
+        $commande = $this->manager->getRepository(Commande::class)->find($id);
+        if (!$commande) {
+            return new JsonResponse(['error' => 'Commande non trouvée.'], JsonResponse::HTTP_NOT_FOUND);
+        }
+        if ($commande->getSuivis()->last()->getStatut() === 'annulée') {
+            return new JsonResponse(['error' => 'Cette commande est déjà annulée.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        $data = json_decode($request->getContent(), true);
+        if (!isset($data['statut'])) {
+            return new JsonResponse(['error' => 'Le statut est requis.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        $suivi = new Suivi();
+        $suivi->setCommande($commande);
+        $suivi->setStatut($data['statut']);
+        $suivi->setDateHeure(new \DateTimeImmutable());
+
+        $this->manager->persist($suivi);
+        $this->manager->flush();
+
+        return new JsonResponse(['message' => 'Statut de la commande mis à jour avec succès.'], JsonResponse::HTTP_OK);
     }
 }
