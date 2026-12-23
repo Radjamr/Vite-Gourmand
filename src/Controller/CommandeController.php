@@ -123,4 +123,65 @@ final class CommandeController extends AbstractController
 
         return new JsonResponse(['message' => 'Commande annulée avec succès.'], JsonResponse::HTTP_OK);
     }
+
+    #[Route('/modifier-commandes/{id}', name: 'modifier_commande', methods: ['PUT'])]
+    public function modifierCommande(int $id, Request $request, #[CurrentUser] Utilisateur $utilisateur): JsonResponse
+    {
+        $commande = $this->manager->getRepository(Commande::class)->find($id);
+        if (!$commande) {
+            return new JsonResponse(['error' => 'Commande non trouvée.'], JsonResponse::HTTP_NOT_FOUND);
+        }
+        if ($commande->getUtilisateur() !== $utilisateur) {
+            return new JsonResponse(['error' => 'Vous n\'êtes pas autorisé à modifier cette commande.'], JsonResponse::HTTP_FORBIDDEN);
+        }
+        if ($commande->getSuivis()->last()->getStatut() === 'annulée') {
+            return new JsonResponse(['error' => 'Votre commande est déjà annulée, elle ne peut pas être modifiée.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        if ($commande->getSuivis()->last()->getStatut() !== 'en attente') {
+            return new JsonResponse(['error' => 'Votre commande a déjà été acceptée, elle ne peut pas être modifiée.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        $data = json_decode($request->getContent(), true);
+        if (isset($data['dateprestation'])) {
+            $commande->setDatePrestation(new \DateTimeImmutable($data['dateprestation']));
+        }
+        if (isset($data['heureLivraison'])) {
+            $commande->setHeureLivraison(new \DateTimeImmutable($data['heureLivraison']));
+        }
+        if (isset($data['adressePrestation'])) {
+            $commande->setAdressePrestation($data['adressePrestation']);
+        }
+        if (isset($data['villePrestation'])) {
+            $commande->setVillePrestation($data['villePrestation']);
+        }
+        if (isset($data['distanceKm'])) {
+            $commande->setDistanceKm($data['distanceKm']);
+        }
+
+        $menu = $commande->getMenu();
+        if (isset($data['nombrePersonne'])) {
+            if ($data['nombrePersonne'] < $menu->getNombrePersonneMinimum()) {
+                return new JsonResponse(['error' => 'Pas assez de personnes pour ce menu.'], Response::HTTP_BAD_REQUEST);
+            }
+            $commande->setNombrePersonne($data['nombrePersonne']);
+        }
+
+        $prixMenu = $menu->getPrixParPersonne() * $commande->getNombrePersonne();
+        if ($commande->getNombrePersonne() >= $menu->getNombrePersonneMinimum() + 5) {
+            $prixMenu *= 0.9; // Appliquer une réduction de 10%
+        }
+        $commande->setPrixMenu($prixMenu);
+
+        if ($commande->getVillePrestation() !== 'Bordeaux') {
+            $prixLivraison = 5 + $commande->getDistanceKm() * 0.59;
+        } else {
+            $prixLivraison = 0;
+        }
+        $commande->setPrixLivraison($prixLivraison);
+
+        $this->manager->flush();
+
+        return new JsonResponse(['message' => 'Commande modifiée avec succès.'], JsonResponse::HTTP_OK);
+    }
 }
