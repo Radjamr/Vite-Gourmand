@@ -329,7 +329,7 @@ class AppFixtures extends Fixture
 
         $suivi1 = new Suivi();
         $suivi1->setCommande($commande1);
-        $suivi1->setStatut('Acceptée');
+        $suivi1->setStatut('accepté');
         $suivi1->setDateHeure(new \DateTimeImmutable('2026-12-04 10:30'));
         $manager->persist($suivi1);
 

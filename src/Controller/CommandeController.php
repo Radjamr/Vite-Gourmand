@@ -93,4 +93,34 @@ final class CommandeController extends AbstractController
 
         return $this->json($commandes);
     }
+
+    #[Route('/annuler/{id}', name: 'annuler_commande', methods: ['PUT'])]
+    public function annulerCommande(int $id, #[CurrentUser] Utilisateur $utilisateur): JsonResponse
+    {
+        $commande = $this->manager->getRepository(Commande::class)->find($id);
+        if (!$commande) {
+            return new JsonResponse(['error' => 'Commande non trouvée.'], JsonResponse::HTTP_NOT_FOUND);
+        }
+        if ($commande->getUtilisateur() !== $utilisateur) {
+            return new JsonResponse(['error' => 'Vous n\'êtes pas autorisé à annuler cette commande.'], JsonResponse::HTTP_FORBIDDEN);
+        }
+        if ($commande->getSuivis()->last()->getStatut() === 'annulée') {
+            return new JsonResponse(['error' => 'Votre commande est déjà annulée.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        if ($commande->getSuivis()->last()->getStatut() !== 'en attente') {
+            return new JsonResponse(['error' => 'Votre commande a déjà été acceptée, elle ne peut plus être annulée.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+
+        $suivi = new Suivi();
+        $suivi->setCommande($commande);
+        $suivi->setStatut('annulée');
+        $suivi->setDateHeure(new \DateTimeImmutable());
+
+        $this->manager->persist($suivi);
+        $this->manager->flush();
+
+        return new JsonResponse(['message' => 'Commande annulée avec succès.'], JsonResponse::HTTP_OK);
+    }
 }
