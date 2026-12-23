@@ -9,13 +9,16 @@ use Symfony\Component\HttpFoundation\Response;
 use App\Entity\{Menu, Regime, Theme, Plat, Allergene, Horaire, Commande, Suivi};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 
 #[Route('/api/employe', name: 'app_employe_')]
 final class EmployeController extends AbstractController
 {
     public function __construct(
-        private EntityManagerInterface $manager
+        private EntityManagerInterface $manager,
+        private MailerInterface $mailer
     ) {}
     #[Route('/menu', name: 'creer_menu', methods: ['POST'])]
     public function creerMenu(Request $request): JsonResponse
@@ -226,6 +229,9 @@ final class EmployeController extends AbstractController
         if (!isset($data['statut'])) {
             return new JsonResponse(['error' => 'Le statut est requis.'], JsonResponse::HTTP_BAD_REQUEST);
         }
+        if (!in_array($data['statut'], ['en attente', 'accepté', 'en préparation', 'en cours de livraison', 'livré', 'en attente du retour de matériel', 'terminée', 'annulée'])) {
+            return new JsonResponse(['error' => 'Statut invalide.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
         $suivi = new Suivi();
         $suivi->setCommande($commande);
         $suivi->setStatut($data['statut']);
@@ -233,6 +239,26 @@ final class EmployeController extends AbstractController
 
         $this->manager->persist($suivi);
         $this->manager->flush();
+        if ($data['statut'] === 'terminée') {
+            $email = (new Email())
+                ->from('viteetgourmand@example.com')
+                ->to($commande->getUtilisateur()->getEmail())
+                ->subject('Votre commande est terminée')
+                ->text('Votre commande (' . $commande->getNumeroCommande() . ') est maintenant terminée. Merci pour votre confiance !
+                Vous pouvez laisser un avis sur votre expérience en visitant notre site web.');
+            $this->mailer->send($email);
+        }
+        if ($data['statut'] === 'en attente du retour de matériel') {
+            $email = (new Email())
+                ->from('viteetgourmand@example.com')
+                ->to($commande->getUtilisateur()->getEmail())
+                ->subject('Retour de matériel')
+                ->text('Votre commande (' . $commande->getNumeroCommande() . ') est maintenant en attente du retour de matériel. Merci de nous retourner le matériel utilisé pour votre commande.
+                Vous avez un délai de 10 jours ouvrés pour nous retourner le matériel, sinon 600€ seront facturés.
+                Vous pouvez nous contacter pour toute question ou assistance.');
+            $this->mailer->send($email);
+        }
+
 
         return new JsonResponse(['message' => 'Statut de la commande mis à jour avec succès.'], JsonResponse::HTTP_OK);
     }
