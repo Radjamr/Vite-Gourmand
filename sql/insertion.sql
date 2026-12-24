@@ -78,4 +78,4 @@ INSERT INTO commande (numero_commande, date_commande, dateprestation, heure_livr
 
 INSERT INTO avis (note, description, statut, utilisateur_id) VALUES (5, 'Excellent service et repas délicieux !', 'Accepté', 3);
 
-INSERT INTO suivi (statut, date_heure, commande_id) VALUES ('accepté', '2026-12-04 10:30:00', 1);
+INSERT INTO suivi (statut, date_heure, motif, mode_contact, commande_id) VALUES ('accepté', '2026-12-04 10:30:00', NULL, NULL, 1);

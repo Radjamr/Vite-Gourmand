@@ -111,5 +111,7 @@ CREATE TABLE suivi(
     statut VARCHAR(50) NOT NULL,
     date_heure DATETIME NOT NULL,
     commande_id INT NOT NULL,
+    motif TEXT,
+    mode_contact VARCHAR(20),
     FOREIGN KEY (commande_id) REFERENCES commande(id)
 );

@@ -232,10 +232,23 @@ final class EmployeController extends AbstractController
         if (!in_array($data['statut'], ['en attente', 'accepté', 'en préparation', 'en cours de livraison', 'livré', 'en attente du retour de matériel', 'terminée', 'annulée'])) {
             return new JsonResponse(['error' => 'Statut invalide.'], JsonResponse::HTTP_BAD_REQUEST);
         }
+        if ($data['statut'] === 'annulée') {
+            if (!isset($data['motif'])) {
+                return new JsonResponse(['error' => 'Le motif est obligatoire pour une annulation'], JsonResponse::HTTP_BAD_REQUEST);
+            }
+            if (!isset($data['modeContact'])) {
+                return new JsonResponse(['error' => 'Le mode de contact est obligatoire pour une annulation'], JsonResponse::HTTP_BAD_REQUEST);
+            }
+        }
+
         $suivi = new Suivi();
         $suivi->setCommande($commande);
         $suivi->setStatut($data['statut']);
         $suivi->setDateHeure(new \DateTimeImmutable());
+        if ($data['statut'] === 'annulée') {
+            $suivi->setMotif($data['motif']);
+            $suivi->setModeContact($data['modeContact']);
+        }
 
         $this->manager->persist($suivi);
         $this->manager->flush();

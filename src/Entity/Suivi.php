@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\SuiviRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Ignore;
 
@@ -24,6 +25,12 @@ class Suivi
     #[ORM\ManyToOne(inversedBy: 'suivis')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Commande $commande = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $motif = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $modeContact = null;
 
     public function getId(): ?int
     {
@@ -62,6 +69,30 @@ class Suivi
     public function setCommande(?Commande $commande): static
     {
         $this->commande = $commande;
+
+        return $this;
+    }
+
+    public function getMotif(): ?string
+    {
+        return $this->motif;
+    }
+
+    public function setMotif(?string $motif): static
+    {
+        $this->motif = $motif;
+
+        return $this;
+    }
+
+    public function getModeContact(): ?string
+    {
+        return $this->modeContact;
+    }
+
+    public function setModeContact(?string $modeContact): static
+    {
+        $this->modeContact = $modeContact;
 
         return $this;
     }
