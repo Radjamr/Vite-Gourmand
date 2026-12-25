@@ -76,6 +76,6 @@ INSERT INTO utilisateur (email, password, nom, prenom, telephone, adresse_postal
 
 INSERT INTO commande (numero_commande, date_commande, dateprestation, heure_livraison, prix_menu, prix_livraison,nombre_personne, pret_materiel, restitution_materiel, adresse_prestation, ville_prestation, distance_km, utilisateur_id, menu_id) VALUES ('CMD001', '2026-12-04 10:30:00', '2026-12-24', '18:00:00', 450.00, 0.00, 10, TRUE, FALSE, '12 rue des Roses', 'Bordeaux', 0, 3, 1);
 
-INSERT INTO avis (note, description, statut, utilisateur_id) VALUES (5, 'Excellent service et repas délicieux !', 'Accepté', 3);
+INSERT INTO avis (note, description, statut, utilisateur_id, commande_id) VALUES (5, 'Excellent service et repas délicieux !', 'validé', 3, 1);
 
 INSERT INTO suivi (statut, date_heure, motif, mode_contact, commande_id) VALUES ('accepté', '2026-12-04 10:30:00', NULL, NULL, 1);

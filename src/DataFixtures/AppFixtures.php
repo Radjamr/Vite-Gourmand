@@ -335,9 +335,10 @@ class AppFixtures extends Fixture
 
         $avis1 = new Avis();
         $avis1->setNote(5);
-        $avis1->setStatut('Acceptée');
+        $avis1->setStatut('validé');
         $avis1->setDescription('Excellent service et repas délicieux !');
         $avis1->setUtilisateur($justine);
+        $avis1->setCommande($commande1);
         $manager->persist($avis1);
 
         $manager->flush();

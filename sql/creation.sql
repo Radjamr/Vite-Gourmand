@@ -103,7 +103,9 @@ CREATE TABLE avis(
     description TEXT NOT NULL,
     statut VARCHAR(20) NOT NULL,
     utilisateur_id INT NOT NULL,
-    FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id)
+    commande_id INT NOT NULL,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id),
+    FOREIGN KEY (commande_id) REFERENCES commande(id)
 );
 
 CREATE TABLE suivi(
