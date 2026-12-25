@@ -154,11 +154,9 @@ final class EmployeController extends AbstractController
             $plat->setPhoto($data['photo']);
         }
         if (isset($data['allergenesIds'])) {
-
             foreach ($plat->getAllergenes() as $allergene) {
                 $plat->removeAllergene($allergene);
             }
-
             foreach ($data['allergenesIds'] as $allergeneId) {
                 $allergene = $this->manager->getRepository(Allergene::class)->find($allergeneId);
                 if ($allergene) {
@@ -271,8 +269,89 @@ final class EmployeController extends AbstractController
                 Vous pouvez nous contacter pour toute question ou assistance.');
             $this->mailer->send($email);
         }
-
+        if ($data['statut'] === 'annulée') {
+            $email = (new Email())
+                ->from('viteetgourmand@example.com')
+                ->to($commande->getUtilisateur()->getEmail())
+                ->subject('Confirmation de votre annulation de commande')
+                ->text('Suite à notre échange par (' . $data['modeContact'] . '), votre commande (' . $commande->getNumeroCommande() . ') a été annulée avec succès.
+            Motif de l\'annulation : ' . $data['motif'] . '.');
+            $this->mailer->send($email);
+        }
 
         return new JsonResponse(['message' => 'Statut de la commande mis à jour avec succès.'], JsonResponse::HTTP_OK);
+    }
+
+    #[Route('/commande/{id}', name: 'modifiercommande', methods: ['PUT'])]
+    public function modifierCommande(int $id, Request $request): JsonResponse
+    {
+        $commande = $this->manager->getRepository(Commande::class)->find($id);
+        if (!$commande) {
+            return new JsonResponse(['error' => 'Commande non trouvée.'], JsonResponse::HTTP_NOT_FOUND);
+        }
+        if ($commande->getSuivis()->last()->getStatut() === 'annulée') {
+            return new JsonResponse(['error' => 'Cette commande est déjà annulée.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        $data = json_decode($request->getContent(), true);
+        if (!isset($data['motif'])) {
+            return new JsonResponse(['error' => 'Le motif est obligatoire pour une modification.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        if (!isset($data['modeContact'])) {
+
+            return new JsonResponse(['error' => 'Le mode de contact est obligatoire pour une modification.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        if (isset($data['dateprestation'])) {
+            $commande->setDatePrestation(new \DateTimeImmutable($data['dateprestation']));
+        }
+        if (isset($data['heureLivraison'])) {
+            $commande->setHeureLivraison(new \DateTimeImmutable($data['heureLivraison']));
+        }
+        if (isset($data['adressePrestation'])) {
+            $commande->setAdressePrestation($data['adressePrestation']);
+        }
+        if (isset($data['villePrestation'])) {
+            $commande->setVillePrestation($data['villePrestation']);
+        }
+        if (isset($data['distanceKm'])) {
+            $commande->setDistanceKm($data['distanceKm']);
+        }
+
+        $menu = $commande->getMenu();
+        if (isset($data['nombrePersonne'])) {
+            if ($data['nombrePersonne'] < $menu->getNombrePersonneMinimum()) {
+                return new JsonResponse(['error' => 'Pas assez de personnes pour ce menu.'], Response::HTTP_BAD_REQUEST);
+            }
+            $commande->setNombrePersonne($data['nombrePersonne']);
+        }
+
+        $prixMenu = $menu->getPrixParPersonne() * $commande->getNombrePersonne();
+        if ($commande->getNombrePersonne() >= $menu->getNombrePersonneMinimum() + 5) {
+            $prixMenu *= 0.9; // Appliquer une réduction de 10%
+        }
+        $commande->setPrixMenu($prixMenu);
+
+        if ($commande->getVillePrestation() !== 'Bordeaux') {
+            $prixLivraison = 5 + $commande->getDistanceKm() * 0.59;
+        } else {
+            $prixLivraison = 0;
+        }
+        $commande->setPrixLivraison($prixLivraison);
+        $suivi = new Suivi();
+        $suivi->setCommande($commande);
+        $suivi->setStatut($commande->getSuivis()->last()->getStatut());
+        $suivi->setDateHeure(new \DateTimeImmutable());
+        $suivi->setMotif($data['motif']);
+        $suivi->setModeContact($data['modeContact']);
+        $this->manager->persist($suivi);
+
+        $this->manager->flush();
+        $email = (new Email())
+            ->from('viteetgourmand@example.com')
+            ->to($commande->getUtilisateur()->getEmail())
+            ->subject('Confirmation de votre modification de commande')
+            ->text('Suite à notre échange par (' . $data['modeContact'] . '), votre commande (' . $commande->getNumeroCommande() . ') a été modifiée avec succès.
+            Motif de la modification : ' . $data['motif'] . '.');
+        $this->mailer->send($email);
+        return new JsonResponse(['message' => 'Commande modifiée avec succès.'], JsonResponse::HTTP_OK);
     }
 }
