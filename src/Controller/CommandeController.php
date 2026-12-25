@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
-use App\Entity\{Commande, Menu, Utilisateur, Suivi};
+use App\Entity\{Commande, Menu, Utilisateur, Suivi, Avis};
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
@@ -183,5 +183,47 @@ final class CommandeController extends AbstractController
         $this->manager->flush();
 
         return new JsonResponse(['message' => 'Commande modifiée avec succès.'], JsonResponse::HTTP_OK);
+    }
+    #[Route('/avis/{id}', name: 'avis_commande', methods: ['POST'])]
+    public function ajouterAvis(int $id, Request $request, #[CurrentUser] Utilisateur $utilisateur): JsonResponse
+    {
+        $commande = $this->manager->getRepository(Commande::class)->find($id);
+        if (!$commande) {
+            return new JsonResponse(['error' => 'Commande non trouvée.'], JsonResponse::HTTP_NOT_FOUND);
+        }
+        if ($commande->getUtilisateur() !== $utilisateur) {
+            return new JsonResponse(['error' => 'Vous n\'êtes pas autorisé à donner un avis pour cette commande.'], JsonResponse::HTTP_FORBIDDEN);
+        }
+        if ($commande->getSuivis()->last()->getStatut() !== 'terminée') {
+            return new JsonResponse(['error' => 'La commande n\'est pas encore terminée.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        $avis = $this->manager->getRepository(Avis::class)->findOneBy(['commande' => $commande]);
+
+        if ($avis) {
+            return new JsonResponse(['error' => 'Vous avez déjà donné un avis pour cette commande.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        $data = json_decode($request->getContent(), true);
+        if (!isset($data['note'])) {
+            return new JsonResponse(['error' => 'La note est requise.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        if (!($data['note'] >= 1 && $data['note'] <= 5)) {
+            return new JsonResponse(['error' => 'La note est requise et doit être comprise entre 1 et 5.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        if (!isset($data['description'])) {
+            return new JsonResponse(['error' => 'Le commentaire est requis.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+
+        $avis = new Avis();
+        $avis->setNote($data['note']);
+        $avis->setDescription($data['description']);
+        $avis->setStatut('en attente');
+        $avis->setUtilisateur($utilisateur);
+        $avis->setCommande($commande);
+
+        $this->manager->persist($avis);
+        $this->manager->flush();
+
+        return new JsonResponse(['message' => 'Avis ajouté avec succès.'], JsonResponse::HTTP_CREATED);
     }
 }
