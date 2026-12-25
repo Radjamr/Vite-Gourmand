@@ -361,4 +361,24 @@ final class EmployeController extends AbstractController
 
         return $this->json($avis);
     }
+    #[Route('/avis/{id}/statut', name: 'statut_avis', methods: ['PUT'])]
+    public function statutAvis(int $id, Request $request): JsonResponse
+    {
+        $avis = $this->manager->getRepository(Avis::class)->find($id);
+        if (!$avis) {
+            return new JsonResponse(['error' => 'Avis non trouvé.'], JsonResponse::HTTP_NOT_FOUND);
+        }
+        $data = json_decode($request->getContent(), true);
+        if (!isset($data['statut'])) {
+            return new JsonResponse(['error' => 'Le statut est requis.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        if (!in_array($data['statut'], ['validé', 'refusé'])) {
+            return new JsonResponse(['error' => 'Statut invalide.'], JsonResponse::HTTP_BAD_REQUEST);
+        }
+        $avis->setStatut($data['statut']);
+
+        $this->manager->flush();
+
+        return new JsonResponse(['message' => 'Statut de l\'avis mis à jour avec succès.'], JsonResponse::HTTP_OK);
+    }
 }
