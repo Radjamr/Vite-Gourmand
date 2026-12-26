@@ -12,14 +12,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
-
+use MongoDB\Client;
 
 #[Route('/api/commande', name: 'app_commande_')]
 final class CommandeController extends AbstractController
 {
     public function __construct(
         private EntityManagerInterface $manager,
-        private MailerInterface $mailer
+        private MailerInterface $mailer,
+        private Client $client
     ) {}
 
     #[Route('/creer', name: 'creer_commande', methods: ['POST'])]
@@ -73,6 +74,13 @@ final class CommandeController extends AbstractController
 
         $this->manager->persist($suivi);
         $this->manager->flush();
+
+        $this->client->selectCollection('vite_gourmand', 'commandes')->insertOne([
+            'menuId' => $menu->getId(),
+            'menuTitre' => $menu->getTitre(),
+            'prixMenu' => $prixMenu,
+            'dateCommande' => $commande->getDateCommande()->format('Y-m-d'),
+        ]);
 
         $email = (new Email())
             ->from('viteetgourmand@example.com')
