@@ -80,6 +80,7 @@ final class CommandeController extends AbstractController
             'menuTitre' => $menu->getTitre(),
             'prixMenu' => $prixMenu,
             'dateCommande' => $commande->getDateCommande()->format('Y-m-d'),
+            'commandeId' => $commande->getId(),
         ]);
 
         $email = (new Email())

@@ -14,7 +14,7 @@ use App\Entity\{Utilisateur, Role};
 use Symfony\Component\HttpFoundation\{Request, Response};
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
-
+use MongoDB\Client;
 
 #[Route('/api/admin', name: 'app_admin_')]
 final class AdminController extends AbstractController
@@ -24,7 +24,8 @@ final class AdminController extends AbstractController
         private EntityManagerInterface $manager,
         private SerializerInterface $serializer,
         private ValidatorInterface $validator,
-        private MailerInterface $mailer
+        private MailerInterface $mailer,
+        private Client $client
     ) {}
 
     #[Route('/employe', name: 'creer_employe', methods: ['POST'])]
@@ -81,5 +82,19 @@ final class AdminController extends AbstractController
 
         $this->manager->flush();
         return new JsonResponse(['message' => 'Statut de l\'employé mis à jour avec succès.'], Response::HTTP_OK);
+    }
+    #[Route('/stats', name: 'stats', methods: ['GET'])]
+    public function stats(): JsonResponse
+    {
+        $resultat = $this->client->selectCollection('vite_gourmand', 'commandes')
+            ->aggregate([
+                ['$group' => [
+                    '_id' => '$menuTitre',
+                    'nombreCommandes' => ['$sum' => 1],
+                    'chiffreAffaires' => ['$sum' => '$prixMenu'],
+                ]],
+            ])
+            ->toArray();
+        return $this->json($resultat);
     }
 }
