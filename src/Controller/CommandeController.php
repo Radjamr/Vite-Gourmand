@@ -130,6 +130,10 @@ final class CommandeController extends AbstractController
         $this->manager->persist($suivi);
         $this->manager->flush();
 
+        $this->client->selectCollection('vite_gourmand', 'commandes')->deleteOne(
+            ['commandeId' => $commande->getId()],
+        );
+
         return new JsonResponse(['message' => 'Commande annulée avec succès.'], JsonResponse::HTTP_OK);
     }
 
