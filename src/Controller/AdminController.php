@@ -84,10 +84,24 @@ final class AdminController extends AbstractController
         return new JsonResponse(['message' => 'Statut de l\'employé mis à jour avec succès.'], Response::HTTP_OK);
     }
     #[Route('/stats', name: 'stats', methods: ['GET'])]
-    public function stats(): JsonResponse
+    public function stats(Request $request): JsonResponse
     {
+        $menu = $request->query->get('menu');
+        $debut = $request->query->get('debut');
+        $fin = $request->query->get('fin');
+        $filtre = [];
+        if (isset($menu)) {
+            $filtre['menuTitre'] = $menu;
+        }
+        if (isset($debut)) {
+            $filtre['dateCommande']['$gte'] = $debut;
+        }
+        if (isset($fin)) {
+            $filtre['dateCommande']['$lte'] = $fin;
+        }
         $resultat = $this->client->selectCollection('vite_gourmand', 'commandes')
             ->aggregate([
+                ['$match' => (object) $filtre],
                 ['$group' => [
                     '_id' => '$menuTitre',
                     'nombreCommandes' => ['$sum' => 1],
