@@ -11,14 +11,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
-
+use MongoDB\Client;
 
 #[Route('/api/employe', name: 'app_employe_')]
 final class EmployeController extends AbstractController
 {
     public function __construct(
         private EntityManagerInterface $manager,
-        private MailerInterface $mailer
+        private MailerInterface $mailer,
+        private Client $client
     ) {}
     #[Route('/menu', name: 'creer_menu', methods: ['POST'])]
     public function creerMenu(Request $request): JsonResponse
@@ -277,6 +278,9 @@ final class EmployeController extends AbstractController
                 ->text('Suite à notre échange par (' . $data['modeContact'] . '), votre commande (' . $commande->getNumeroCommande() . ') a été annulée avec succès.
             Motif de l\'annulation : ' . $data['motif'] . '.');
             $this->mailer->send($email);
+            $this->client->selectCollection('vite_gourmand', 'commandes')->deleteOne(
+                ['commandeId' => $commande->getId()],
+            );
         }
 
         return new JsonResponse(['message' => 'Statut de la commande mis à jour avec succès.'], JsonResponse::HTTP_OK);
