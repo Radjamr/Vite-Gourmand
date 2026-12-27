@@ -349,6 +349,11 @@ final class EmployeController extends AbstractController
         $this->manager->persist($suivi);
 
         $this->manager->flush();
+
+        $this->client->selectCollection('vite_gourmand', 'commandes')->updateOne(
+            ['commandeId' => $commande->getId()],
+            ['$set' => ['prixMenu' => (float)$commande->getPrixMenu()]],
+        );
         $email = (new Email())
             ->from('viteetgourmand@example.com')
             ->to($commande->getUtilisateur()->getEmail())

@@ -195,6 +195,11 @@ final class CommandeController extends AbstractController
 
         $this->manager->flush();
 
+        $this->client->selectCollection('vite_gourmand', 'commandes')->updateOne(
+            ['commandeId' => $commande->getId()],
+            ['$set' => ['prixMenu' => (float)$commande->getPrixMenu()]],
+        );
+
         return new JsonResponse(['message' => 'Commande modifiée avec succès.'], JsonResponse::HTTP_OK);
     }
     #[Route('/avis/{id}', name: 'avis_commande', methods: ['POST'])]
