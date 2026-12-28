@@ -136,6 +136,10 @@ final class CommandeController extends AbstractController
         $suivi->setDateHeure(new \DateTimeImmutable());
 
         $this->manager->persist($suivi);
+
+        $menu = $commande->getMenu();
+        $menu->setQuantiteRestante($menu->getQuantiteRestante() + 1);
+
         $this->manager->flush();
 
         $this->client->selectCollection('vite_gourmand', 'commandes')->deleteOne(

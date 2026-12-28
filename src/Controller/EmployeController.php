@@ -247,6 +247,8 @@ final class EmployeController extends AbstractController
         if ($data['statut'] === 'annulée') {
             $suivi->setMotif($data['motif']);
             $suivi->setModeContact($data['modeContact']);
+            $menu = $commande->getMenu();
+            $menu->setQuantiteRestante($menu->getQuantiteRestante() + 1);
         }
 
         $this->manager->persist($suivi);
