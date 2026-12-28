@@ -37,6 +37,10 @@ final class CommandeController extends AbstractController
             return new JsonResponse(['error' => 'Pas assez de personnes pour ce menu.'], Response::HTTP_BAD_REQUEST);
         }
 
+        if ($menu->getQuantiteRestante() <= 0) {
+            return new JsonResponse(['error' => 'Pas assez de stock pour ce Menu.'], Response::HTTP_BAD_REQUEST);
+        }
+
 
         $commande = new Commande();
         $commande->setMenu($menu);
@@ -73,6 +77,10 @@ final class CommandeController extends AbstractController
         $suivi->setDateHeure(new \DateTimeImmutable());
 
         $this->manager->persist($suivi);
+
+        $menu->setQuantiteRestante($menu->getQuantiteRestante() - 1);
+
+
         $this->manager->flush();
 
         $this->client->selectCollection('vite_gourmand', 'commandes')->insertOne([
