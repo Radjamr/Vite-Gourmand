@@ -58,7 +58,7 @@ final class AdminController extends AbstractController
             ->from('viteetgourmand@example.com')
             ->to($utilisateur->getEmail())
             ->subject('Confirmation de votre compte')
-            ->text('Votre compte a été créé avec succès. Vos accés sont donnés à votre employeur.');
+            ->text('Votre compte a été créé avec succès. Vos accès sont donnés à votre employeur.');
         $this->mailer->send($email);
 
         return new JsonResponse(
